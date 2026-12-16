@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -350,6 +351,7 @@ function HowItWorks() {
 }
 
 function FinalCTA() {
+  const navigate = useNavigate();
   return (
     <section id="analyze" className="px-6 pb-24">
       <div className="mx-auto max-w-7xl rounded-3xl border border-teal-400/20 bg-linear-to-br from-teal-400/15 to-blue-500/10 px-6 py-16 text-center md:px-16">
@@ -362,11 +364,7 @@ function FinalCTA() {
           AI spending.
         </p>
         <button
-          onClick={() =>
-            alert(
-              "Our workload analyzer is coming in the next development step!"
-            )
-          }
+          onClick={() => navigate("/analyze")}
           className="mt-9 inline-flex items-center gap-2 rounded-xl bg-teal-400 px-8 py-4 font-semibold text-slate-950 transition hover:bg-teal-300"
         >
           Start optimizing for free <ArrowRight size={18} />

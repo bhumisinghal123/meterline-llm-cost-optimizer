@@ -1,0 +1,181 @@
+import { useLocation, useNavigate } from "react-router-dom";
+import { ArrowLeft, BarChart3, DollarSign, Layers3 } from "lucide-react";
+import type { Workload } from "../types/workload";
+
+export default function ResultsPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const workloads = (location.state?.workloads ?? []) as Workload[];
+
+  const totalRequests = workloads.reduce(
+    (total, item) => total + item.monthlyRequests,
+    0
+  );
+
+  const totalInputTokens = workloads.reduce(
+    (total, item) => total + item.monthlyRequests * item.inputTokens,
+    0
+  );
+
+  const totalOutputTokens = workloads.reduce(
+    (total, item) => total + item.monthlyRequests * item.outputTokens,
+    0
+  );
+
+  if (workloads.length === 0) {
+    return (
+      <main className="min-h-screen bg-[#080F1E] p-8 text-white">
+        <h1 className="text-2xl font-bold">No workload data found</h1>
+        <p className="mt-3 text-slate-400">
+          Please configure your workloads first.
+        </p>
+        <button
+          onClick={() => navigate("/analyze")}
+          className="mt-6 rounded-xl bg-teal-400 px-6 py-3 font-semibold text-slate-950"
+        >
+          Go to Analyzer
+        </button>
+      </main>
+    );
+  }
+
+  const stats = [
+    {
+      title: "Total Workloads",
+      value: workloads.length.toString(),
+      icon: Layers3,
+    },
+    {
+      title: "Monthly Requests",
+      value: totalRequests.toLocaleString(),
+      icon: BarChart3,
+    },
+    {
+      title: "Input Tokens",
+      value: totalInputTokens.toLocaleString(),
+      icon: DollarSign,
+    },
+    {
+      title: "Output Tokens",
+      value: totalOutputTokens.toLocaleString(),
+      icon: BarChart3,
+    },
+  ];
+
+  return (
+    <main className="min-h-screen bg-[#080F1E] px-5 py-10 md:px-8">
+      <div className="mx-auto max-w-7xl">
+        <button
+          onClick={() => navigate("/analyze")}
+          className="mb-10 flex items-center gap-2 text-sm text-slate-400 hover:text-teal-400"
+        >
+          <ArrowLeft size={17} />
+          Back to Analyzer
+        </button>
+
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-widest text-teal-400">
+            Analysis Dashboard
+          </p>
+          <h1 className="mt-3 text-3xl font-bold text-white md:text-5xl">
+            Your AI workload overview
+          </h1>
+          <p className="mt-4 text-slate-400">
+            Review your configured workloads and monthly usage.
+          </p>
+        </div>
+
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {stats.map(({ title, value, icon: Icon }) => (
+            <div
+              key={title}
+              className="rounded-2xl border border-white/10 bg-[#101B2D] p-6"
+            >
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-slate-400">{title}</p>
+                <Icon className="text-teal-400" size={22} />
+              </div>
+              <h2 className="mt-5 text-2xl font-bold text-white">{value}</h2>
+            </div>
+          ))}
+        </div>
+
+        <section className="mt-12">
+          <h2 className="text-xl font-bold text-white">Configured workloads</h2>
+
+          <div className="mt-6 space-y-4">
+            {workloads.map((item) => (
+              <div
+                key={item.id}
+                className="rounded-2xl border border-white/10 bg-[#101B2D] p-6"
+              >
+                <div className="flex flex-col justify-between gap-4 sm:flex-row">
+                  <div>
+                    <h3 className="text-lg font-semibold text-white">
+                      {item.name}
+                    </h3>
+                    <p className="mt-1 text-sm text-teal-400">
+                      {item.provider} · {item.model}
+                    </p>
+                  </div>
+
+                  <span className="h-fit rounded-lg bg-teal-400/10 px-3 py-2 text-sm text-teal-300">
+                    {item.taskType}
+                  </span>
+                </div>
+
+                <div className="mt-6 grid grid-cols-2 gap-5 md:grid-cols-4">
+                  <div>
+                    <p className="text-xs text-slate-400">Monthly requests</p>
+                    <p className="mt-2 font-semibold text-white">
+                      {item.monthlyRequests.toLocaleString()}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-xs text-slate-400">
+                      Input tokens / request
+                    </p>
+                    <p className="mt-2 font-semibold text-white">
+                      {item.inputTokens.toLocaleString()}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-xs text-slate-400">
+                      Output tokens / request
+                    </p>
+                    <p className="mt-2 font-semibold text-white">
+                      {item.outputTokens.toLocaleString()}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-xs text-slate-400">
+                      Quality requirement
+                    </p>
+                    <p className="mt-2 font-semibold text-white">
+                      {item.quality}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <div className="mt-10 rounded-2xl border border-teal-400/20 bg-teal-400/5 p-7">
+          <h3 className="text-lg font-semibold text-white">
+            Next: Cost optimization
+          </h3>
+          <p className="mt-3 leading-7 text-slate-400">
+            Your workload data is ready. The next stage will calculate API costs
+            using verified provider pricing and compare suitable model
+            alternatives.
+          </p>
+        </div>
+      </div>
+    </main>
+  );
+}
