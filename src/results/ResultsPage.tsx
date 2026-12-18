@@ -2,6 +2,7 @@ import { calculateTotalCost } from "../utils/costCalculator";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, BarChart3, DollarSign, Layers3 } from "lucide-react";
 import type { Workload } from "../types/workload";
+import { getModelRecommendations } from "../utils/modelOptimizer";
 
 export default function ResultsPage() {
   const navigate = useNavigate();
@@ -140,6 +141,8 @@ export default function ResultsPage() {
                 (result) => result?.workloadId === item.id
               );
 
+              const recommendations = getModelRecommendations(item);
+
               return (
                 <div
                   key={item.id}
@@ -219,6 +222,53 @@ export default function ResultsPage() {
                       </p>
                     </div>
                   </div>
+
+                  {/* Model Recommendations */}
+                  <div className="mt-6 rounded-xl border border-teal-400/20 bg-teal-400/5 p-5">
+                    <h4 className="text-lg font-semibold text-white">
+                      Recommended cheaper models
+                    </h4>
+
+                    <p className="mt-2 text-sm text-slate-400">
+                      Alternatives based on your workload quality requirement.
+                    </p>
+
+                    {recommendations.length > 0 ? (
+                      <div className="mt-5 space-y-3">
+                        {recommendations.map((recommendation) => (
+                          <div
+                            key={recommendation.modelId}
+                            className="flex flex-col justify-between gap-3 rounded-xl border border-white/10 bg-[#101B2D] p-4 sm:flex-row sm:items-center"
+                          >
+                            <div>
+                              <p className="font-semibold text-white">
+                                {recommendation.modelId}
+                              </p>
+
+                              <p className="mt-1 text-sm text-slate-400">
+                                {recommendation.provider}
+                              </p>
+                            </div>
+
+                            <div>
+                              <p className="font-semibold text-teal-400">
+                                ${recommendation.monthlyCost.toFixed(2)}/month
+                              </p>
+
+                              <p className="mt-1 text-sm text-green-400">
+                                Save ${recommendation.monthlySavings.toFixed(2)}{" "}
+                                ({recommendation.savingsPercentage.toFixed(1)}%)
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="mt-4 text-sm text-amber-400">
+                        No cheaper alternatives found for this workload.
+                      </p>
+                    )}
+                  </div>
                 </div>
               );
             })}
@@ -228,13 +278,13 @@ export default function ResultsPage() {
         {/* Next Steps */}
         <div className="mt-10 rounded-2xl border border-teal-400/20 bg-teal-400/5 p-7">
           <h3 className="text-lg font-semibold text-white">
-            Next: Cost optimization
+            Next: Advanced cost optimization
           </h3>
 
           <p className="mt-3 leading-7 text-slate-400">
-            Your workload data is ready. The next stage will compare suitable AI
-            models, identify cheaper alternatives, and recommend smarter ways to
-            optimize your AI spending.
+            Your workload data is ready. Meterline can now compare suitable AI
+            models, identify cheaper alternatives, and estimate potential
+            monthly savings.
           </p>
         </div>
       </div>

@@ -17,18 +17,35 @@ export const providers: Provider[] = [
 ];
 
 export const models: ModelOption[] = [
-  // OpenAI
-  { id: "gpt-4.1", name: "GPT-4.1", tier: "Flagship", provider: "OpenAI" },
+  // OpenAI - Current models
   {
-    id: "gpt-4.1-mini",
-    name: "GPT-4.1 Mini",
+    id: "gpt-6.3-astra",
+    name: "GPT-6.3 Astra",
+    tier: "Flagship",
+    provider: "OpenAI",
+  },
+  {
+    id: "gpt-6.2-sol",
+    name: "GPT-6.2 Sol",
     tier: "Mid-tier",
     provider: "OpenAI",
   },
   {
-    id: "gpt-4.1-nano",
-    name: "GPT-4.1 Nano",
+    id: "gpt-6.1-terra",
+    name: "GPT-6.1 Terra",
+    tier: "Mid-tier",
+    provider: "OpenAI",
+  },
+  {
+    id: "gpt-6-luna",
+    name: "GPT-6 Luna",
     tier: "Smallest",
+    provider: "OpenAI",
+  },
+  {
+    id: "gpt-4.1",
+    name: "GPT-4.1 (Deprecated)",
+    tier: "Flagship",
     provider: "OpenAI",
   },
 
