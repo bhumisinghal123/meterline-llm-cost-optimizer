@@ -9,8 +9,48 @@ export default function ResultsPage() {
   const location = useLocation();
 
   const workloads = (location.state?.workloads ?? []) as Workload[];
+
   const costSummary = calculateTotalCost(workloads);
 
+  // Overall Optimization Summary
+  const optimizationResults = workloads.map((workload) => {
+    const originalCost = costSummary.results.find(
+      (result) => result?.workloadId === workload.id
+    );
+
+    const recommendations = getModelRecommendations(workload);
+
+    const bestRecommendation = recommendations[0];
+
+    const currentCost = originalCost?.monthlyCost ?? 0;
+
+    const optimizedCost = bestRecommendation
+      ? bestRecommendation.monthlyCost
+      : currentCost;
+
+    return {
+      originalCost: currentCost,
+      optimizedCost,
+      savings: currentCost - optimizedCost,
+    };
+  });
+
+  const totalOptimizedCost = optimizationResults.reduce(
+    (total, item) => total + item.optimizedCost,
+    0
+  );
+
+  const totalPotentialSavings = optimizationResults.reduce(
+    (total, item) => total + item.savings,
+    0
+  );
+
+  const overallSavingsPercentage =
+    costSummary.totalMonthlyCost > 0
+      ? (totalPotentialSavings / costSummary.totalMonthlyCost) * 100
+      : 0;
+
+  // Usage Statistics
   const totalRequests = workloads.reduce(
     (total, item) => total + item.monthlyRequests,
     0
@@ -26,6 +66,7 @@ export default function ResultsPage() {
     0
   );
 
+  // Empty Workload State
   if (workloads.length === 0) {
     return (
       <main className="min-h-screen bg-[#080F1E] p-8 text-white">
@@ -45,11 +86,27 @@ export default function ResultsPage() {
     );
   }
 
+  // Dashboard Statistics
   const stats = [
     {
       title: "Estimated Monthly Cost",
       value: `$${costSummary.totalMonthlyCost.toFixed(2)}`,
       icon: DollarSign,
+    },
+    {
+      title: "Optimized Monthly Cost",
+      value: `$${totalOptimizedCost.toFixed(2)}`,
+      icon: DollarSign,
+    },
+    {
+      title: "Potential Monthly Savings",
+      value: `$${totalPotentialSavings.toFixed(2)}`,
+      icon: BarChart3,
+    },
+    {
+      title: "Overall Savings",
+      value: `${overallSavingsPercentage.toFixed(1)}%`,
+      icon: Layers3,
     },
     {
       title: "Total Workloads",
@@ -101,7 +158,7 @@ export default function ResultsPage() {
         </div>
 
         {/* Statistics Dashboard */}
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {stats.map(({ title, value, icon: Icon }) => (
             <div
               key={title}
