@@ -1,4 +1,4 @@
-import type { Workload } from "../types/workload";
+import type { Workload, QualityRequirement } from "../types/workload";
 import { modelPricing } from "../data/pricing";
 
 export interface ModelRecommendation {
@@ -8,12 +8,20 @@ export interface ModelRecommendation {
   originalCost: number;
   monthlySavings: number;
   savingsPercentage: number;
+  qualityTier: string;
+  isBestRecommendation: boolean;
 }
+
+const allowedQualityTiers: Record<QualityRequirement, string[]> = {
+  High: ["High"],
+  Balanced: ["High", "Balanced"],
+  "Cost efficient": ["High", "Balanced", "Cost efficient"],
+};
 
 export function getModelRecommendations(
   workload: Workload
 ): ModelRecommendation[] {
-  // Find original pricing regardless of model status
+  // Find original model pricing
   const originalPricing = modelPricing.find(
     (item) => item.modelId === workload.model
   );
@@ -33,14 +41,7 @@ export function getModelRecommendations(
       originalPricing.outputPrice) /
       1_000_000;
 
-  // Define quality requirements
-  const allowedQualityTiers = {
-    High: ["High"],
-    Balanced: ["High", "Balanced"],
-    "Cost efficient": ["High", "Balanced", "Cost efficient"],
-  };
-
-  // Find cheaper active alternatives
+  // Find suitable active alternatives
   const recommendations = modelPricing
     .filter(
       (item) =>
@@ -68,10 +69,19 @@ export function getModelRecommendations(
         monthlySavings,
         savingsPercentage:
           originalCost > 0 ? (monthlySavings / originalCost) * 100 : 0,
+        qualityTier: item.qualityTier,
+        isBestRecommendation: false,
       };
     })
+    // Only recommend models that actually save money
     .filter((item) => item.monthlySavings > 0)
+    // Cheapest model comes first
     .sort((a, b) => a.monthlyCost - b.monthlyCost);
+
+  // Mark the cheapest suitable model as the best recommendation
+  if (recommendations.length > 0) {
+    recommendations[0].isBestRecommendation = true;
+  }
 
   return recommendations;
 }

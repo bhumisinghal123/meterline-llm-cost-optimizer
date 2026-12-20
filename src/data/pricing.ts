@@ -5,6 +5,9 @@ export interface ModelPricing {
   provider: string;
   inputPrice: number;
   outputPrice: number;
+  cachedInputPrice?: number;
+  batchInputPrice?: number;
+  batchOutputPrice?: number;
   currency: "USD";
   unit: "per_1m_tokens";
   status: "deprecated" | "active";
@@ -90,7 +93,7 @@ export const modelPricing: ModelPricing[] = [
     lastVerified: "2026-12-18",
   },
 
-  // OpenAI - Deprecated historical models
+  // Deprecated historical models
   {
     modelId: "gpt-4.1",
     provider: "OpenAI",
